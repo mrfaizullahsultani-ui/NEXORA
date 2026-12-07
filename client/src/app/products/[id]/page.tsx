@@ -1,5 +1,7 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import ProductDetailsContent from "./ProductDetailsContent";
+import { getStoreProducts } from "../../server-products";
 
 export default function ProductPage() {
   return (
@@ -10,7 +12,14 @@ export default function ProductPage() {
         </div>
       }
     >
-      <ProductDetailsContent />
+      <ProductDetails />
     </Suspense>
   );
+}
+
+async function ProductDetails() {
+  await connection();
+  const products = await getStoreProducts();
+
+  return <ProductDetailsContent initialProducts={products} />;
 }

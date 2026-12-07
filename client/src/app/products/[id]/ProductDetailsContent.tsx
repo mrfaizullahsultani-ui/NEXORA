@@ -4,10 +4,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { products as initialProducts } from "../../products";
+import type { StoreProduct } from "../../products";
 import { useCart } from "../../CartContext";
 
-export default function ProductDetailsContent() {
+export default function ProductDetailsContent({
+  initialProducts,
+}: {
+  initialProducts: StoreProduct[];
+}) {
   const params = useParams();
   const id = Number(params.id);
 
@@ -108,9 +112,11 @@ export default function ProductDetailsContent() {
             priority
           />
 
-          <span className="product-badge">
-            {currentProduct.badge}
-          </span>
+          {currentProduct.badge && (
+            <span className="product-badge">
+              {currentProduct.badge}
+            </span>
+          )}
         </div>
 
         <div className="details-info">
@@ -127,7 +133,9 @@ export default function ProductDetailsContent() {
 
           <div className="details-price">
             <strong>${currentProduct.price.toFixed(2)}</strong>
-            <del>${currentProduct.oldPrice.toFixed(2)}</del>
+            {currentProduct.oldPrice !== null && (
+              <del>${currentProduct.oldPrice.toFixed(2)}</del>
+            )}
           </div>
 
           <p className="details-description">

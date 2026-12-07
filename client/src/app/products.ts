@@ -1,3 +1,16 @@
+export type StoreProduct = {
+  id: number;
+  name: string;
+  category: string;
+  price: number;
+  oldPrice: number | null;
+  image: string;
+  badge: string | null;
+  description: string;
+  rating: number;
+  reviews: number;
+};
+
 export const products = [
   {
     id: 1,
@@ -55,4 +68,4 @@ export const products = [
     rating: 4.6,
     reviews: 52,
   },
-];
+] satisfies StoreProduct[];

@@ -10,9 +10,6 @@ type Order = {
     lastName: string;
     email: string;
     address: string;
-    city: string;
-    province: string;
-    postalCode: string;
   };
   items: {
     id: number;
@@ -51,6 +48,7 @@ export default function OrderSuccessPage() {
         <div className="success-card">
           <h1>Order information not found.</h1>
           <p>Please return to the store.</p>
+
           <Link href="/" className="success-button">
             BACK TO STORE
           </Link>
@@ -88,7 +86,10 @@ export default function OrderSuccessPage() {
           <h2>Order Summary</h2>
 
           {order.items.map((item) => (
-            <div className="success-item" key={item.id}>
+            <div
+              className="success-item"
+              key={item.id}
+            >
               <span>
                 {item.name} × {item.quantity}
               </span>
@@ -101,11 +102,14 @@ export default function OrderSuccessPage() {
 
           <div className="success-item">
             <span>Subtotal</span>
-            <strong>${order.subtotal.toFixed(2)}</strong>
+            <strong>
+              ${order.subtotal.toFixed(2)}
+            </strong>
           </div>
 
           <div className="success-item">
             <span>Shipping</span>
+
             <strong>
               {order.shipping === 0
                 ? "FREE"
@@ -115,7 +119,9 @@ export default function OrderSuccessPage() {
 
           <div className="success-total">
             <span>Total</span>
-            <strong>${order.total.toFixed(2)}</strong>
+            <strong>
+              ${order.total.toFixed(2)}
+            </strong>
           </div>
         </div>
 
@@ -123,16 +129,11 @@ export default function OrderSuccessPage() {
           <h2>Delivery Information</h2>
 
           <p>
-            {order.customer.firstName} {order.customer.lastName}
+            {order.customer.firstName}{" "}
+            {order.customer.lastName}
           </p>
 
           <p>{order.customer.address}</p>
-
-          <p>
-            {order.customer.city}, {order.customer.province}
-          </p>
-
-          <p>{order.customer.postalCode}</p>
 
           <p>{order.customer.email}</p>
         </div>

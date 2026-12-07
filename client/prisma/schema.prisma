@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  name        String
+  categoryId  String
+  category    Category    @relation(fields: [categoryId], references: [id])
+  price       Float
+  oldPrice    Float?
+  image       String
+  badge       String?
+  description String      @db.Text
+  rating      Float       @default(0)
+  reviews     Int         @default(0)
+  isActive    Boolean     @default(true)
+  orderItems  OrderItem[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Profile {
+  id        String    @id @db.Uuid
+  fullName  String?
+  phone     String?
+  addresses Address[]
+  orders    Order[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  profileId  String   @db.Uuid
+  profile    Profile  @relation(fields: [profileId], references: [id])
+  fullName   String
+  phone      String
+  country    String
+  city       String
+  street     String
+  postalCode String?
+  createdAt  DateTime @default(now())
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  profileId    String?     @db.Uuid
+  profile      Profile?    @relation(fields: [profileId], references: [id])
+  customerName String
+  email        String
+  phone        String
+  total        Float
+  status       String      @default("PENDING")
+  address      String
+  items        OrderItem[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float
+}

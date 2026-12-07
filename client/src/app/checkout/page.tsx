@@ -36,7 +36,9 @@ export default function CheckoutPage() {
     });
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
 
     if (cart.length === 0) {
@@ -47,46 +49,45 @@ export default function CheckoutPage() {
 
     setLoading(true);
 
-    const order = {
-      orderNumber: `NEX-${Date.now()}`,
-      customer: form,
-      items: cart,
-      subtotal,
-      shipping,
-      total,
-      date: new Date().toISOString(),
-      status: "Pending",
-    };
-
     try {
-      // Get all previous orders
-      const savedOrders = localStorage.getItem("nexora-orders");
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          customer: form,
+          items: cart.map((item) => ({
+            id: item.id,
+            quantity: item.quantity,
+          })),
+        }),
+      });
 
-      const orders = savedOrders
-        ? JSON.parse(savedOrders)
-        : [];
+      const result = await response.json();
 
-      // Add the new order to the list
-      const updatedOrders = [...orders, order];
+      if (!response.ok) {
+        throw new Error(
+          result.error || "Unable to place your order."
+        );
+      }
 
-      // Save all orders
-      localStorage.setItem(
-        "nexora-orders",
-        JSON.stringify(updatedOrders)
-      );
-
-      // Keep the latest order for the success page
       localStorage.setItem(
         "nexora-last-order",
-        JSON.stringify(order)
+        JSON.stringify(result.order)
       );
 
       clearCart();
 
       router.push("/order-success");
-    } catch {
+    } catch (error) {
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Unable to save your order. Please try again."
+      );
+
       setLoading(false);
-      alert("Unable to save your order. Please try again.");
     }
   }
 
@@ -198,13 +199,19 @@ export default function CheckoutPage() {
                 >
                   <option value="">Select Province</option>
                   <option value="Alberta">Alberta</option>
-                  <option value="British Columbia">British Columbia</option>
+                  <option value="British Columbia">
+                    British Columbia
+                  </option>
                   <option value="Ontario">Ontario</option>
                   <option value="Quebec">Quebec</option>
                   <option value="Manitoba">Manitoba</option>
-                  <option value="Saskatchewan">Saskatchewan</option>
+                  <option value="Saskatchewan">
+                    Saskatchewan
+                  </option>
                   <option value="Nova Scotia">Nova Scotia</option>
-                  <option value="New Brunswick">New Brunswick</option>
+                  <option value="New Brunswick">
+                    New Brunswick
+                  </option>
                   <option value="Newfoundland and Labrador">
                     Newfoundland and Labrador
                   </option>

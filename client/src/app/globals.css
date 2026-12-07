@@ -2034,3 +2034,388 @@ button {
     flex-direction: column;
   }
 }
+
+/* =========================================
+   NEXORA HEADER, SEARCH & WISHLIST
+   Consolidated styles — replaces old overrides
+========================================= */
+
+/* Header controls */
+.header {
+  position: relative;
+  z-index: 20;
+}
+
+.header.search-active {
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.header.search-active .navigation {
+  display: none;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.header-actions > * {
+  align-self: center;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1;
+}
+
+.header-actions > button.header-icon,
+.header-actions > button.fullscreen-button,
+.header-actions > .cart-button {
+  height: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.header-actions > button.header-icon {
+  position: relative;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #203c30;
+  font-size: 25px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.header-actions > button.header-icon:hover {
+  background: #f1f5f2;
+}
+
+.header-actions > button[aria-label="Search products"] {
+  order: 1;
+}
+
+.header-actions > button[aria-label="Wishlist"] {
+  order: 2;
+}
+
+.header-actions > .cart-button {
+  order: 3;
+  padding: 0 19px;
+  border: 1px solid #203c30;
+  background: #203c30;
+  color: #fff;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.header-actions > .cart-button:hover {
+  background: #fff;
+  color: #203c30;
+}
+
+.header-actions > button.fullscreen-button {
+  order: 4;
+  width: 44px;
+  padding: 0;
+  border: 1px solid #203c30 !important;
+  border-radius: 50%;
+  background: transparent;
+  color: #203c30 !important;
+  font-size: 22px !important;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.header-actions > button.fullscreen-button:hover {
+  background: #203c30;
+  color: #fff !important;
+}
+
+.active-icon {
+  color: #087b52 !important;
+}
+
+.header-icon-count {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #087b52;
+  color: #fff;
+  font-size: 9px;
+}
+
+/* Search replaces the navigation inside the white header. */
+.header.search-active .search-panel {
+  position: relative;
+  z-index: 100;
+  flex: 1 1 auto;
+  width: auto;
+  max-width: 600px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 0;
+  display: block;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.header.search-active .search-panel-inner {
+  width: 100%;
+  max-width: none;
+  min-height: 45px;
+  margin: 0;
+  padding: 5px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #d8ded9;
+  box-sizing: border-box;
+}
+
+.search-panel-inner:focus-within {
+  border-bottom-color: #203c30;
+}
+
+.search-panel-inner input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #222;
+  font-size: 14px;
+}
+
+.search-panel-inner input::placeholder {
+  color: #999;
+}
+
+.search-close {
+  border: 0;
+  background: transparent;
+  color: #555;
+  cursor: pointer;
+}
+
+.search-close {
+  font-size: 20px;
+}
+
+/* Live product suggestions */
+.search-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  width: 100%;
+  max-width: none;
+  max-height: 320px;
+  margin: 0;
+  overflow-y: auto;
+  transform: none;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #e9e9e9;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+  z-index: 200;
+}
+
+.search-suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 11px 16px;
+  color: #171717;
+  text-decoration: none;
+  border-bottom: 1px solid #eee;
+  transition: background 0.2s ease;
+}
+
+.search-suggestion-item:last-child {
+  border-bottom: 0;
+}
+
+.search-suggestion-item:hover {
+  background: #f8faf8;
+}
+
+.search-suggestion-item img {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  object-fit: cover;
+}
+
+.search-suggestion-item div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.search-suggestion-item strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.search-suggestion-item div span {
+  color: #888;
+  font-size: 10px;
+}
+
+.suggestion-price {
+  flex: 0 0 auto;
+  color: #203c30;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.no-search-suggestions {
+  padding: 20px;
+  color: #888;
+  text-align: center;
+  font-size: 12px;
+}
+
+/* Wishlist and empty product states */
+.wishlist-back-button {
+  margin-bottom: 25px;
+  padding: 11px 17px;
+  border: 1px solid #ddd;
+  background: transparent;
+  cursor: pointer;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.search-result-label {
+  margin-bottom: 25px;
+  color: #777;
+  font-size: 13px;
+}
+
+.products-empty {
+  min-height: 300px;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.products-empty > span {
+  margin-bottom: 15px;
+  color: #203c30;
+  font-size: 45px;
+}
+
+.products-empty h3 {
+  margin-bottom: 10px;
+  font-size: 24px;
+}
+
+.products-empty p {
+  margin-bottom: 22px;
+  color: #777;
+}
+
+.products-empty button {
+  padding: 14px 24px;
+  border: 0;
+  background: #203c30;
+  color: #fff;
+  cursor: pointer;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+/* Responsive header and search */
+@media (max-width: 750px) {
+  .header.search-active {
+    height: auto;
+    min-height: 85px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .header.search-active .search-panel {
+    order: 2;
+    flex: 1 0 100%;
+    max-width: none;
+  }
+
+  .header.search-active .logo {
+    order: 0;
+  }
+
+  .header.search-active .header-actions {
+    order: 1;
+  }
+}
+
+@media (max-width: 650px) {
+  .header-actions {
+    gap: 5px;
+  }
+
+  .header-actions > button.header-icon,
+  .header-actions > button.fullscreen-button,
+  .header-actions > .cart-button {
+    height: 38px;
+    min-height: 38px;
+  }
+
+  .header-actions > button.header-icon,
+  .header-actions > button.fullscreen-button {
+    width: 38px;
+    font-size: 21px !important;
+  }
+
+  .header-actions > .cart-button {
+    padding: 0 12px;
+    font-size: 10px;
+  }
+
+  .search-panel-inner {
+    gap: 8px;
+  }
+
+  .search-panel-inner input {
+    font-size: 13px;
+  }
+
+  .search-suggestion-item {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .search-suggestion-item img {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+
+  .products-empty h3 {
+    font-size: 20px;
+  }
+}
