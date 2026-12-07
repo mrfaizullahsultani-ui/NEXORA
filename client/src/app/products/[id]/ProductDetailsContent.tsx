@@ -15,7 +15,7 @@ export default function ProductDetailsContent({
   const params = useParams();
   const id = Number(params.id);
 
-  const [storeProducts, setStoreProducts] = useState(initialProducts);
+  const storeProducts = initialProducts;
   const [productsLoaded, setProductsLoaded] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
@@ -25,11 +25,7 @@ export default function ProductDetailsContent({
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
-        const savedProducts = localStorage.getItem("nexora-products");
-
-        if (savedProducts) {
-          setStoreProducts(JSON.parse(savedProducts));
-        }
+        // Public products are sourced only from the active database result.
       } catch (error) {
         console.error("Could not load saved products:", error);
       }

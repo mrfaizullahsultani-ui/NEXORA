@@ -24,7 +24,7 @@ export default function Storefront({
   const [wishlistLoaded, setWishlistLoaded] = useState(false);
   const [showWishlist, setShowWishlist] = useState(false);
 
-  const [storeProducts, setStoreProducts] = useState(initialProducts);
+  const storeProducts = initialProducts;
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -36,12 +36,6 @@ export default function Storefront({
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
-        const savedProducts = localStorage.getItem("nexora-products");
-
-        if (savedProducts) {
-          setStoreProducts(JSON.parse(savedProducts));
-        }
-
         const savedWishlist = localStorage.getItem("nexora-wishlist");
 
         if (savedWishlist) {

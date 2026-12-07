@@ -3,6 +3,9 @@ import type { StoreProduct } from "./products";
 
 export async function getStoreProducts(): Promise<StoreProduct[]> {
   const products = await getPrismaClient().product.findMany({
+    where: {
+      isActive: true,
+    },
     select: {
       id: true,
       name: true,

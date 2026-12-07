@@ -41,7 +41,10 @@ type Product = {
   description: string;
   rating: number;
   reviews: number;
+  isActive: boolean;
 };
+
+type ProductActionType = "edit" | "delete" | "activate" | "deactivate";
 
 export default function AdminPage() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -59,6 +62,11 @@ export default function AdminPage() {
     text: string;
   } | null>(null);
   const isSavingProductRef = useRef(false);
+  const [productAction, setProductAction] = useState<{
+    id: number;
+    action: ProductActionType;
+  } | null>(null);
+  const productActionRef = useRef(false);
 
   const [editingProduct, setEditingProduct] =
     useState<number | null>(null);
@@ -71,6 +79,7 @@ export default function AdminPage() {
     image: "",
     badge: "NEW",
     description: "",
+    isActive: true,
   });
 
   // Load dashboard data
@@ -188,6 +197,7 @@ export default function AdminPage() {
   // Create products in Supabase; keep the existing edit behavior below.
   async function saveProduct(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (productActionRef.current) return;
 
     if (editingProduct === null) {
       if (isSavingProductRef.current) return;
@@ -198,10 +208,14 @@ export default function AdminPage() {
         name: productForm.name.trim(),
         category: productForm.category.trim(),
         price: Number(productForm.price),
-        oldPrice: Number(productForm.oldPrice),
+        oldPrice:
+          productForm.oldPrice.trim() === ""
+            ? null
+            : Number(productForm.oldPrice),
         image: productForm.image.trim(),
         badge: productForm.badge,
         description: productForm.description.trim(),
+        isActive: productForm.isActive,
       };
 
       if (
@@ -211,8 +225,9 @@ export default function AdminPage() {
         !product.description ||
         !Number.isFinite(product.price) ||
         product.price <= 0 ||
-        !Number.isFinite(product.oldPrice) ||
-        product.oldPrice < 0
+        (product.oldPrice !== null &&
+          (!Number.isFinite(product.oldPrice) ||
+            product.oldPrice <= product.price))
       ) {
         setProductFormMessage({
           type: "error",
@@ -261,50 +276,78 @@ export default function AdminPage() {
       return;
     }
 
-    const product: Product = {
-      id:
-        editingProduct ??
-        Math.max(0, ...storeProducts.map((p) => p.id)) + 1,
+    if (isSavingProductRef.current) return;
+
+    const product = {
       name: productForm.name.trim(),
       category: productForm.category,
       price: Number(productForm.price),
-      oldPrice: Number(productForm.oldPrice),
+      oldPrice:
+        productForm.oldPrice.trim() === ""
+          ? null
+          : Number(productForm.oldPrice),
       image: productForm.image.trim(),
       badge: productForm.badge,
       description: productForm.description.trim(),
-      rating: editingProduct
-        ? storeProducts.find((p) => p.id === editingProduct)?.rating ?? 5
-        : 5,
-      reviews: editingProduct
-        ? storeProducts.find((p) => p.id === editingProduct)?.reviews ?? 0
-        : 0,
+      isActive: productForm.isActive,
     };
 
     if (
       !product.name ||
+      !product.category.trim() ||
       !product.image ||
       !product.description ||
+      !Number.isFinite(product.price) ||
       product.price <= 0 ||
-      product.oldPrice < 0
+      (product.oldPrice !== null &&
+        (!Number.isFinite(product.oldPrice) ||
+          product.oldPrice <= product.price))
     ) {
-      alert("Please enter valid product information.");
+      setProductFormMessage({
+        type: "error",
+        text: "Please enter valid product information.",
+      });
       return;
     }
 
-    const updatedProducts = editingProduct
-      ? storeProducts.map((p) =>
-          p.id === editingProduct ? product : p
-        )
-      : [...storeProducts, product];
+    isSavingProductRef.current = true;
+    setIsSavingProduct(true);
+    setProductFormMessage(null);
 
-    setStoreProducts(updatedProducts);
+    try {
+      const response = await fetch(`/api/admin/products/${editingProduct}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(product),
+      });
+      const data = (await response.json()) as {
+        error?: string;
+        message?: string;
+      };
 
-    localStorage.setItem(
-      "nexora-products",
-      JSON.stringify(updatedProducts)
-    );
+      if (!response.ok) {
+        throw new Error(data.error || "Could not update product.");
+      }
 
-    resetProductForm();
+      setProductFormMessage({
+        type: "success",
+        text: data.message || "Product updated successfully.",
+      });
+      resetProductForm();
+      setProductsRetry((attempt) => attempt + 1);
+    } catch (error) {
+      console.error("Product update failed:", error);
+      setProductFormMessage({
+        type: "error",
+        text:
+          error instanceof Error
+            ? error.message
+            : "Could not update product.",
+      });
+    } finally {
+      isSavingProductRef.current = false;
+      setIsSavingProduct(false);
+    }
   }
 
   // Reset product form
@@ -319,73 +362,169 @@ export default function AdminPage() {
       image: "",
       badge: "NEW",
       description: "",
+      isActive: true,
     });
   }
 
-  // Edit product
-  function editProduct(product: Product) {
-    setEditingProduct(product.id);
+  function beginProductAction(
+    id: number,
+    action: ProductActionType
+  ): boolean {
+    if (productActionRef.current || isSavingProductRef.current) {
+      return false;
+    }
 
-    setProductForm({
-      name: product.name,
-      category: product.category,
-      price: String(product.price),
-      oldPrice: String(product.oldPrice),
-      image: product.image,
-      badge: product.badge,
-      description: product.description,
-    });
-
-    document.getElementById("product-form")?.scrollIntoView({
-      behavior: "smooth",
-    });
+    productActionRef.current = true;
+    setProductAction({ id, action });
+    setProductFormMessage(null);
+    return true;
   }
 
-  // Delete product from Supabase
+  function endProductAction() {
+    productActionRef.current = false;
+    setProductAction(null);
+  }
+
+  async function editProduct(product: Product) {
+    if (!beginProductAction(product.id, "edit")) return;
+    try {
+      const response = await fetch(`/api/admin/products/${product.id}`);
+      const data = (await response.json()) as {
+        product?: Product;
+        error?: string;
+      };
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not load product.");
+      }
+
+      if (!data.product) {
+        throw new Error("The product response was invalid.");
+      }
+
+      setEditingProduct(data.product.id);
+      setProductForm({
+        name: data.product.name,
+        category: data.product.category,
+        price: String(data.product.price),
+        oldPrice:
+          data.product.oldPrice > data.product.price
+            ? String(data.product.oldPrice)
+            : "",
+        image: data.product.image,
+        badge: data.product.badge,
+        description: data.product.description,
+        isActive: data.product.isActive,
+      });
+      setProductFormMessage({
+        type: "success",
+        text: `Loaded "${data.product.name}" for editing.`,
+      });
+      document.getElementById("product-form")?.scrollIntoView({
+        behavior: "smooth",
+      });
+    } catch (error) {
+      console.error("Product loading for edit failed:", error);
+      setProductFormMessage({
+        type: "error",
+        text:
+          error instanceof Error ? error.message : "Could not load product.",
+      });
+    } finally {
+      endProductAction();
+    }
+  }
+
   async function deleteProduct(id: number) {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this product?"
-    );
-
-    if (!confirmed) return;
+    const product = storeProducts.find((item) => item.id === id);
+    if (!beginProductAction(id, "delete")) return;
 
     try {
+      const confirmed = window.confirm(
+        product
+          ? `Delete "${product.name}"? Products with order history will be safely deactivated instead.`
+          : "Are you sure you want to delete this product?"
+      );
+      if (!confirmed) return;
+
       const response = await fetch(`/api/admin/products/${id}`, {
         method: "DELETE",
       });
-
-      const data = await response.json();
+      const data = (await response.json()) as {
+        error?: string;
+        message?: string;
+      };
 
       if (!response.ok) {
         throw new Error(data.error || "Could not delete product.");
       }
 
-      setStoreProducts((currentProducts) =>
-        currentProducts.filter((product) => product.id !== id)
-      );
-
-      const savedProducts = localStorage.getItem("nexora-products");
-
-      if (savedProducts) {
-        const products: Product[] = JSON.parse(savedProducts);
-
-        localStorage.setItem(
-          "nexora-products",
-          JSON.stringify(
-            products.filter((product) => product.id !== id)
-          )
-        );
-      }
-
-      alert(data.message || "Product deleted successfully.");
+      setProductFormMessage({
+        type: "success",
+        text: data.message || "Product deleted successfully.",
+      });
+      setProductsRetry((attempt) => attempt + 1);
     } catch (error) {
       console.error("Product deletion failed:", error);
+      setProductFormMessage({
+        type: "error",
+        text:
+          error instanceof Error
+            ? error.message
+            : "Could not delete product.",
+      });
+    } finally {
+      endProductAction();
+    }
+  }
 
-      alert(
-        error instanceof Error
-          ? error.message
-          : "Could not delete product."
-      );
+  async function toggleProductStatus(product: Product) {
+    const action = product.isActive ? "deactivate" : "activate";
+    if (!beginProductAction(product.id, action)) return;
+
+    try {
+      const response = await fetch(`/api/admin/products/${product.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: product.name,
+          category: product.category,
+          price: product.price,
+          oldPrice:
+            product.oldPrice > product.price ? product.oldPrice : null,
+          image: product.image,
+          badge: product.badge || null,
+          description: product.description,
+          isActive: !product.isActive,
+        }),
+      });
+      const data = (await response.json()) as {
+        error?: string;
+        message?: string;
+      };
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not change product status.");
+      }
+
+      setProductFormMessage({
+        type: "success",
+        text: product.isActive
+          ? "Product deactivated successfully."
+          : "Product activated successfully.",
+      });
+      setProductsRetry((attempt) => attempt + 1);
+    } catch (error) {
+      console.error("Product status update failed:", error);
+      setProductFormMessage({
+        type: "error",
+        text:
+          error instanceof Error
+            ? error.message
+            : "Could not change product status.",
+      });
+    } finally {
+      endProductAction();
     }
   }
 
@@ -693,7 +832,7 @@ export default function AdminPage() {
 
                 <input
                   type="number"
-                  min="0"
+                  min={productForm.price || "0"}
                   step="0.01"
                   placeholder="Old Price"
                   value={productForm.oldPrice}
@@ -703,7 +842,7 @@ export default function AdminPage() {
                       oldPrice: e.target.value,
                     })
                   }
-                  required
+                  onWheel={(event) => event.currentTarget.blur()}
                 />
 
                 <input
@@ -746,13 +885,27 @@ export default function AdminPage() {
                   }
                   required
                 />
+
+                <label className="admin-product-active">
+                  <input
+                    type="checkbox"
+                    checked={productForm.isActive}
+                    onChange={(event) =>
+                      setProductForm({
+                        ...productForm,
+                        isActive: event.target.checked,
+                      })
+                    }
+                  />
+                  Active and available in the storefront
+                </label>
               </div>
 
               <div className="admin-product-form-actions">
                 <button
                   type="submit"
                   className="admin-save-button"
-                  disabled={isSavingProduct}
+                  disabled={isSavingProduct || productAction !== null}
                 >
                   {isSavingProduct
                     ? "SAVING..."
@@ -766,6 +919,7 @@ export default function AdminPage() {
                     type="button"
                     className="admin-cancel-button"
                     onClick={resetProductForm}
+                    disabled={isSavingProduct || productAction !== null}
                   >
                     CANCEL
                   </button>
@@ -808,8 +962,8 @@ export default function AdminPage() {
                 </div>
               ) : storeProducts.length === 0 ? (
                 <div className="admin-empty">
-                  <h3>No active products</h3>
-                  <p>Active products will appear here.</p>
+                  <h3>No products</h3>
+                  <p>Products you add will appear here.</p>
                 </div>
               ) : (
                 storeProducts.map((product) => (
@@ -833,22 +987,62 @@ export default function AdminPage() {
                         <strong>
                           ${product.price.toFixed(2)}
                         </strong>
+                        {product.oldPrice > 0 && (
+                          <span className="admin-old-price">
+                            {" "}Previous: ${product.oldPrice.toFixed(2)}
+                          </span>
+                        )}
+                        <span
+                          className={
+                            product.isActive
+                              ? "admin-product-status active"
+                              : "admin-product-status inactive"
+                          }
+                        >
+                          {product.isActive ? "ACTIVE" : "INACTIVE"}
+                        </span>
                       </div>
                     </div>
 
                     <div className="admin-managed-actions">
                       <button
                         type="button"
-                        onClick={() => editProduct(product)}
+                        onClick={() => toggleProductStatus(product)}
+                        disabled={
+                          isSavingProduct || productAction !== null
+                        }
                       >
-                        EDIT
+                        {productAction?.id === product.id &&
+                        (productAction.action === "activate" ||
+                          productAction.action === "deactivate")
+                          ? productAction.action === "activate"
+                            ? "ACTIVATING..."
+                            : "DEACTIVATING..."
+                          : product.isActive
+                            ? "DEACTIVATE"
+                            : "ACTIVATE"}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => editProduct(product)}
+                        disabled={isSavingProduct || productAction !== null}
+                      >
+                        {productAction?.id === product.id &&
+                        productAction.action === "edit"
+                          ? "LOADING..."
+                          : "EDIT"}
                       </button>
 
                       <button
                         type="button"
                         onClick={() => deleteProduct(product.id)}
+                        disabled={isSavingProduct || productAction !== null}
                       >
-                        DELETE
+                        {productAction?.id === product.id &&
+                        productAction.action === "delete"
+                          ? "DELETING..."
+                          : "DELETE"}
                       </button>
                     </div>
                   </article>

@@ -1,5 +1,13 @@
 import { NextResponse } from "next/server";
 import { getPrismaClient } from "@/lib/prisma";
+import {
+  getProductTextLengthError,
+  isSafeProductImageUrl,
+  isValidOldPrice,
+} from "./validation";
+
+// SECURITY: These admin endpoints have no authentication or authorization.
+// Do not expose them publicly until an admin access control is implemented.
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -8,9 +16,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export async function GET() {
   try {
     const products = await getPrismaClient().product.findMany({
-      where: {
-        isActive: true,
-      },
       select: {
         id: true,
         name: true,
@@ -26,6 +31,7 @@ export async function GET() {
         description: true,
         rating: true,
         reviews: true,
+        isActive: true,
       },
       orderBy: {
         createdAt: "desc",
@@ -45,6 +51,7 @@ export async function GET() {
         description: product.description,
         rating: product.rating,
         reviews: product.reviews,
+        isActive: product.isActive,
       })),
     });
   } catch (error) {
@@ -84,6 +91,7 @@ export async function POST(request: Request) {
     "image",
     "badge",
     "description",
+    "isActive",
   ]);
 
   if (Object.keys(body).some((field) => !allowedFields.has(field))) {
@@ -118,15 +126,9 @@ export async function POST(request: Request) {
 
   const oldPriceValue = body.oldPrice;
 
-  if (
-    oldPriceValue !== undefined &&
-    oldPriceValue !== null &&
-    (typeof oldPriceValue !== "number" ||
-      !Number.isFinite(oldPriceValue) ||
-      oldPriceValue < 0)
-  ) {
+  if (!isValidOldPrice(oldPriceValue, price)) {
     return NextResponse.json(
-      { error: "Old price must be a non-negative number or null." },
+      { error: "Old price must be greater than price or null." },
       { status: 400 }
     );
   }
@@ -150,6 +152,36 @@ export async function POST(request: Request) {
     typeof badgeValue === "string" && badgeValue.trim()
       ? badgeValue.trim()
       : null;
+  const textLengthError = getProductTextLengthError({
+    name,
+    category,
+    image,
+    badge: badge ?? "",
+    description,
+  });
+
+  if (textLengthError) {
+    return NextResponse.json({ error: textLengthError }, { status: 400 });
+  }
+
+  const isActive =
+    typeof body.isActive === "boolean" ? body.isActive : true;
+  if (body.isActive !== undefined && typeof body.isActive !== "boolean") {
+    return NextResponse.json(
+      { error: "Active status must be true or false." },
+      { status: 400 }
+    );
+  }
+
+  if (!isSafeProductImageUrl(image)) {
+    return NextResponse.json(
+      {
+        error:
+          "Image must use a safe HTTP or HTTPS URL and cannot target a local or private address.",
+      },
+      { status: 400 }
+    );
+  }
 
   try {
     const prisma = getPrismaClient();
@@ -171,7 +203,7 @@ export async function POST(request: Request) {
           description,
           rating: 5,
           reviews: 0,
-          isActive: true,
+          isActive,
         },
         select: {
           id: true,
@@ -188,6 +220,7 @@ export async function POST(request: Request) {
           description: true,
           rating: true,
           reviews: true,
+          isActive: true,
         },
       });
     });
@@ -206,6 +239,7 @@ export async function POST(request: Request) {
           description: product.description,
           rating: product.rating,
           reviews: product.reviews,
+          isActive: product.isActive,
         },
       },
       { status: 201 }
