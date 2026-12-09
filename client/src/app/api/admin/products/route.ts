@@ -5,15 +5,16 @@ import {
   isSafeProductImageUrl,
   isValidOldPrice,
 } from "./validation";
-
-// SECURITY: These admin endpoints have no authentication or authorization.
-// Do not expose them publicly until an admin access control is implemented.
+import { requireAdmin } from "@/lib/admin-auth";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export async function GET() {
+  const authorization = await requireAdmin();
+  if (!authorization.authorized) return authorization.response;
+
   try {
     const products = await getPrismaClient().product.findMany({
       select: {
@@ -65,6 +66,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const authorization = await requireAdmin();
+  if (!authorization.authorized) return authorization.response;
+
   let body: unknown;
 
   try {

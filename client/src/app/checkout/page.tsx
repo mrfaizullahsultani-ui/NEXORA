@@ -64,22 +64,31 @@ export default function CheckoutPage() {
         }),
       });
 
-      const result = await response.json();
+      const result = (await response.json()) as {
+        orderReference?: unknown;
+        error?: unknown;
+      };
 
       if (!response.ok) {
         throw new Error(
-          result.error || "Unable to place your order."
+          typeof result.error === "string"
+            ? result.error
+            : "Unable to place your order."
         );
       }
 
-      localStorage.setItem(
-        "nexora-last-order",
-        JSON.stringify(result.order)
-      );
+      if (
+        typeof result.orderReference !== "string" ||
+        !/^[A-Za-z0-9_-]{1,128}$/.test(result.orderReference)
+      ) {
+        throw new Error("The order confirmation reference was invalid.");
+      }
 
       clearCart();
 
-      router.push("/order-success");
+      router.push(
+        `/order-success?order=${encodeURIComponent(result.orderReference)}`
+      );
     } catch (error) {
       alert(
         error instanceof Error

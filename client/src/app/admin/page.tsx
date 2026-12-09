@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import AdminLogoutButton from "./logout-button";
 
 type Order = {
   orderNumber: string;
@@ -50,6 +51,12 @@ export default function AdminPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [search, setSearch] = useState("");
+  const [updatingOrderNumber, setUpdatingOrderNumber] =
+    useState<string | null>(null);
+  const [orderStatusError, setOrderStatusError] = useState<{
+    orderNumber: string;
+    message: string;
+  } | null>(null);
 
   const [storeProducts, setStoreProducts] =
     useState<Product[]>([]);
@@ -162,35 +169,61 @@ export default function AdminPage() {
     };
   }, [productsRetry]);
 
-  // Update order status
-  function updateStatus(orderNumber: string, status: string) {
-    const updatedOrders = orders.map((order) =>
-      order.orderNumber === orderNumber
-        ? { ...order, status }
-        : order
-    );
+  async function updateStatus(orderNumber: string, status: string) {
+    if (updatingOrderNumber !== null) return;
 
-    setOrders(updatedOrders);
+    setOrderStatusError(null);
+    setUpdatingOrderNumber(orderNumber);
 
-    localStorage.setItem(
-      "nexora-orders",
-      JSON.stringify(updatedOrders)
-    );
+    try {
+      const response = await fetch(
+        `/api/admin/orders/${encodeURIComponent(orderNumber)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status }),
+        }
+      );
+      const data = (await response.json()) as {
+        success?: boolean;
+        order?: { orderNumber?: string; status?: string };
+        error?: string;
+      };
+      const updatedStatus = data.order?.status;
 
-    const lastOrder = localStorage.getItem("nexora-last-order");
-
-    if (lastOrder) {
-      const parsedLastOrder: Order = JSON.parse(lastOrder);
-
-      if (parsedLastOrder.orderNumber === orderNumber) {
-        localStorage.setItem(
-          "nexora-last-order",
-          JSON.stringify({
-            ...parsedLastOrder,
-            status,
-          })
-        );
+      if (!response.ok) {
+        throw new Error(data.error || "Could not update order status.");
       }
+
+      if (
+        data.success !== true ||
+        data.order?.orderNumber !== orderNumber ||
+        updatedStatus !== status
+      ) {
+        throw new Error("The order status update response was invalid.");
+      }
+
+      setOrders((currentOrders) =>
+        currentOrders.map((order) =>
+          order.orderNumber === orderNumber
+            ? { ...order, status: updatedStatus }
+            : order
+        )
+      );
+    } catch (error) {
+      console.error(
+        "Order status update failed:",
+        error instanceof Error ? error.name : "Unknown error"
+      );
+      setOrderStatusError({
+        orderNumber,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Could not update order status.",
+      });
+    } finally {
+      setUpdatingOrderNumber(null);
     }
   }
 
@@ -572,7 +605,7 @@ export default function AdminPage() {
 
         <p className="admin-menu-title">MAIN MENU</p>
 
-        <nav>
+        <nav aria-label="Admin navigation">
           <a href="#dashboard" className="active">
             Dashboard
           </a>
@@ -600,6 +633,7 @@ export default function AdminPage() {
           <div className="admin-profile">
             <span>ADMIN</span>
             <div className="admin-avatar">N</div>
+            <AdminLogoutButton />
           </div>
         </header>
 
@@ -678,9 +712,12 @@ export default function AdminPage() {
                   key={order.orderNumber}
                 >
                   <div className="admin-order-top">
-                    <div>
+                    <div className="admin-order-identification">
                       <span>ORDER NUMBER</span>
                       <h3>{order.orderNumber}</h3>
+                      <span className="admin-order-status">
+                        {order.status || "Pending"}
+                      </span>
                     </div>
 
                     <span className="admin-order-date">
@@ -738,10 +775,16 @@ export default function AdminPage() {
 
                   <div className="admin-order-bottom">
                     <div>
-                      <span>UPDATE ORDER STATUS</span>
+                      <span>
+                        {updatingOrderNumber === order.orderNumber
+                          ? "SAVING STATUS..."
+                          : "UPDATE ORDER STATUS"}
+                      </span>
 
                       <select
                         value={order.status || "Pending"}
+                        disabled={updatingOrderNumber !== null}
+                        aria-busy={updatingOrderNumber === order.orderNumber}
                         onChange={(event) =>
                           updateStatus(
                             order.orderNumber,
@@ -755,6 +798,13 @@ export default function AdminPage() {
                         <option value="Delivered">Delivered</option>
                         <option value="Cancelled">Cancelled</option>
                       </select>
+
+                      {orderStatusError?.orderNumber ===
+                        order.orderNumber && (
+                        <p className="admin-order-status-error" role="alert">
+                          {orderStatusError.message}
+                        </p>
+                      )}
                     </div>
 
                     <strong className="admin-final-total">

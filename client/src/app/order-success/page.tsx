@@ -1,61 +1,114 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { cookies } from "next/headers";
+import { Suspense } from "react";
+import { getPrismaClient } from "../../lib/prisma";
+import {
+  getOrderConfirmationCookieName,
+  isValidOrderReference,
+  verifyOrderConfirmationToken,
+} from "../../lib/order-confirmation";
 
-type Order = {
-  orderNumber: string;
-  customer: {
-    firstName: string;
-    lastName: string;
-    email: string;
-    address: string;
-  };
-  items: {
-    id: number;
-    name: string;
-    price: number;
-    quantity: number;
-  }[];
-  subtotal: number;
-  shipping: number;
-  total: number;
-  date: string;
+type OrderSuccessPageProps = {
+  searchParams: Promise<{ order?: string | string[] }>;
 };
 
-export default function OrderSuccessPage() {
-  const [order, setOrder] = useState<Order | null>(null);
+const orderDetailsSelection = {
+  id: true,
+  createdAt: true,
+  total: true,
+  confirmationTokenHash: true,
+  confirmationTokenExpiresAt: true,
+  items: {
+    select: {
+      productId: true,
+      quantity: true,
+      price: true,
+      product: {
+        select: { name: true },
+      },
+    },
+  },
+} as const;
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      try {
-        const savedOrder = localStorage.getItem("nexora-last-order");
+function OrderConfirmationUnavailable() {
+  return (
+    <main className="success-page">
+      <header className="success-header">
+        <Link href="/" className="logo">
+          NEXORA<span>.</span>
+        </Link>
+      </header>
 
-        if (savedOrder) {
-          setOrder(JSON.parse(savedOrder) as Order);
-        }
-      } catch (error) {
-        console.error("Could not load order:", error);
-      }
-    }, 0);
+      <section className="success-card">
+        <h1>Order confirmation unavailable.</h1>
+        <p className="success-message">
+          We could not verify this order. Return to the store or contact
+          support for help.
+        </p>
 
-    return () => window.clearTimeout(timer);
-  }, []);
+        <Link href="/" className="success-button">
+          BACK TO STORE
+        </Link>
+      </section>
 
-  if (!order) {
-    return (
-      <main className="success-page">
-        <div className="success-card">
-          <h1>Order information not found.</h1>
-          <p>Please return to the store.</p>
+      <footer className="success-footer">
+        © 2026 NEXORA. All rights reserved.
+      </footer>
+    </main>
+  );
+}
 
-          <Link href="/" className="success-button">
-            BACK TO STORE
-          </Link>
-        </div>
-      </main>
+async function loadOrder(orderReference: string) {
+  try {
+    return await getPrismaClient().order.findUnique({
+      where: { id: orderReference },
+      select: orderDetailsSelection,
+    });
+  } catch (error) {
+    console.error(
+      "Order confirmation lookup failed:",
+      error instanceof Error ? error.name : "Unknown error"
     );
+    return null;
   }
+}
+
+async function VerifiedOrderConfirmation({
+  searchParams,
+}: OrderSuccessPageProps) {
+  const params = await searchParams;
+  const orderReference = params.order;
+
+  if (!isValidOrderReference(orderReference)) {
+    return <OrderConfirmationUnavailable />;
+  }
+
+  const confirmationToken = (await cookies()).get(
+    getOrderConfirmationCookieName(orderReference)
+  )?.value;
+
+  if (!confirmationToken) {
+    return <OrderConfirmationUnavailable />;
+  }
+
+  const order = await loadOrder(orderReference);
+
+  if (
+    !order ||
+    !verifyOrderConfirmationToken(
+      confirmationToken,
+      order.confirmationTokenHash,
+      order.confirmationTokenExpiresAt
+    )
+  ) {
+    return <OrderConfirmationUnavailable />;
+  }
+
+  const subtotal = order.items.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+  const shipping = order.total - subtotal;
 
   return (
     <main className="success-page">
@@ -73,69 +126,48 @@ export default function OrderSuccessPage() {
         <h1>Thank you for your order.</h1>
 
         <p className="success-message">
-          Your order has been successfully placed.
-          We appreciate your trust in NEXORA.
+          Your order has been successfully placed. We appreciate your trust in
+          NEXORA.
         </p>
 
         <div className="order-number">
           <span>ORDER NUMBER</span>
-          <strong>{order.orderNumber}</strong>
+          <strong>{order.id}</strong>
         </div>
 
         <div className="success-details">
           <h2>Order Summary</h2>
 
           {order.items.map((item) => (
-            <div
-              className="success-item"
-              key={item.id}
-            >
+            <div className="success-item" key={item.productId}>
               <span>
-                {item.name} × {item.quantity}
+                {item.product.name} × {item.quantity}
               </span>
-
-              <strong>
-                ${(item.price * item.quantity).toFixed(2)}
-              </strong>
+              <strong>${(item.price * item.quantity).toFixed(2)}</strong>
             </div>
           ))}
 
           <div className="success-item">
+            <span>Order date</span>
+            <strong>{order.createdAt.toLocaleDateString()}</strong>
+          </div>
+
+          <div className="success-item">
             <span>Subtotal</span>
-            <strong>
-              ${order.subtotal.toFixed(2)}
-            </strong>
+            <strong>${subtotal.toFixed(2)}</strong>
           </div>
 
           <div className="success-item">
             <span>Shipping</span>
-
             <strong>
-              {order.shipping === 0
-                ? "FREE"
-                : `$${order.shipping.toFixed(2)}`}
+              {shipping === 0 ? "FREE" : `$${shipping.toFixed(2)}`}
             </strong>
           </div>
 
           <div className="success-total">
             <span>Total</span>
-            <strong>
-              ${order.total.toFixed(2)}
-            </strong>
+            <strong>${order.total.toFixed(2)}</strong>
           </div>
-        </div>
-
-        <div className="delivery-details">
-          <h2>Delivery Information</h2>
-
-          <p>
-            {order.customer.firstName}{" "}
-            {order.customer.lastName}
-          </p>
-
-          <p>{order.customer.address}</p>
-
-          <p>{order.customer.email}</p>
         </div>
 
         <Link href="/" className="success-button">
@@ -147,5 +179,21 @@ export default function OrderSuccessPage() {
         © 2026 NEXORA. All rights reserved.
       </footer>
     </main>
+  );
+}
+
+export default function OrderSuccessPage(props: OrderSuccessPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <main className="success-page">
+          <section className="success-card">
+            <h1>Verifying your order...</h1>
+          </section>
+        </main>
+      }
+    >
+      <VerifiedOrderConfirmation searchParams={props.searchParams} />
+    </Suspense>
   );
 }

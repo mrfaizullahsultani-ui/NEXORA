@@ -968,6 +968,8 @@ export const OrderScalarFieldEnum = {
   phone: 'phone',
   total: 'total',
   status: 'status',
+  confirmationTokenHash: 'confirmationTokenHash',
+  confirmationTokenExpiresAt: 'confirmationTokenExpiresAt',
   address: 'address',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

@@ -43,6 +43,7 @@ next-env.d.ts
 .vinext/
 .cloudflare/
 !.env.example
+.admin-password-setup.complete
 .agents/
 .claude/
 .cursor/

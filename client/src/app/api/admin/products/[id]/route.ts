@@ -5,9 +5,7 @@ import {
   isSafeProductImageUrl,
   isValidOldPrice,
 } from "../validation";
-
-// SECURITY: These admin endpoints have no authentication or authorization.
-// Do not expose them publicly until an admin access control is implemented.
+import { requireAdmin } from "@/lib/admin-auth";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -66,6 +64,9 @@ export async function GET(
   _request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const authorization = await requireAdmin();
+  if (!authorization.authorized) return authorization.response;
+
   const { id: idValue } = await context.params;
   const id = parseProductId(idValue);
 
@@ -97,6 +98,9 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const authorization = await requireAdmin();
+  if (!authorization.authorized) return authorization.response;
+
   const { id: idValue } = await context.params;
   const id = parseProductId(idValue);
 
@@ -261,6 +265,9 @@ export async function DELETE(
   _request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const authorization = await requireAdmin();
+  if (!authorization.authorized) return authorization.response;
+
   const { id: idValue } = await context.params;
   const id = parseProductId(idValue);
 

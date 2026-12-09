@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { getPrismaClient } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/admin-auth";
 
 // GET: Load orders from Supabase
 export async function GET() {
+  const authorization = await requireAdmin();
+  if (!authorization.authorized) return authorization.response;
+
   try {
     const prisma = getPrismaClient();
 
@@ -82,6 +86,9 @@ export async function GET() {
 
 // POST: Add a new product to Supabase
 export async function POST(request: Request) {
+  const authorization = await requireAdmin();
+  if (!authorization.authorized) return authorization.response;
+
   try {
     const body = await request.json();
 

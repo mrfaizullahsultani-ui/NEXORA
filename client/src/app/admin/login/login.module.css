@@ -1,0 +1,350 @@
+.page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 28px;
+  background: #f4f6f3;
+  color: #17221c;
+  font-family: "DM Sans", Arial, sans-serif;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: min(100%, 1080px);
+  min-height: 620px;
+  overflow: hidden;
+  border: 1px solid rgba(22, 48, 37, 0.08);
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 28px 90px rgba(24, 43, 33, 0.12);
+}
+
+.brandPanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: clamp(36px, 5vw, 68px);
+  background: #19392e;
+  color: #fff;
+}
+
+.logo,
+.mobileLogo {
+  display: inline-block;
+  width: fit-content;
+  color: #fff;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-decoration: none;
+}
+
+.logo span,
+.mobileLogo span {
+  color: #a9c2ad;
+}
+
+.brandCopy {
+  width: 100%;
+  max-width: 430px;
+  margin: 56px 0;
+}
+
+.eyebrow,
+.formEyebrow {
+  margin: 0 0 22px;
+  color: #b9cbbf;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.23em;
+  line-height: 1.5;
+}
+
+.brandCopy h1 {
+  margin: 0;
+  color: #fff;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(42px, 4.2vw, 60px);
+  font-weight: 400;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  overflow-wrap: normal;
+}
+
+.description {
+  max-width: 360px;
+  margin: 26px 0 0;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.brandFooter {
+  margin: 0;
+  color: rgba(220, 234, 224, 0.62);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  line-height: 1.6;
+}
+
+.formPanel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: clamp(38px, 5vw, 76px);
+  background: #fff;
+}
+
+.formContent {
+  width: 100%;
+  max-width: 410px;
+  margin: 0 auto;
+}
+
+.formEyebrow {
+  margin-bottom: 14px;
+  color: #557d65;
+}
+
+.heading {
+  margin: 0;
+  color: #17221c;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(36px, 3.5vw, 46px);
+  font-weight: 400;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+
+.intro {
+  margin: 14px 0 0;
+  color: #737b75;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+  margin-top: 34px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.field label {
+  color: #28352d;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.field input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 52px;
+  padding: 0 16px;
+  border: 1px solid #d9e0da;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #17221c;
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.field input::placeholder {
+  color: #a0a8a2;
+}
+
+.field input:focus {
+  border-color: #557d65;
+  box-shadow: 0 0 0 4px rgba(85, 125, 101, 0.12);
+}
+
+.passwordField {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #d9e0da;
+  border-radius: 10px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.passwordField:focus-within {
+  border-color: #557d65;
+  box-shadow: 0 0 0 4px rgba(85, 125, 101, 0.12);
+}
+
+.passwordField input {
+  flex: 1;
+  width: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.passwordField input:focus {
+  border: 0;
+  box-shadow: none;
+}
+
+.passwordToggle {
+  flex: 0 0 auto;
+  padding: 0 16px;
+  border: 0;
+  background: #fff;
+  color: #557d65;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.passwordToggle:hover {
+  color: #19392e;
+}
+
+.passwordToggle:focus-visible,
+.submitButton:focus-visible {
+  outline: 3px solid rgba(85, 125, 101, 0.35);
+  outline-offset: 3px;
+}
+
+.notice,
+.error {
+  margin: 22px 0 0;
+  padding: 12px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.notice {
+  border: 1px solid #dce8df;
+  background: #f3f8f4;
+  color: #315c42;
+}
+
+.error {
+  border: 1px solid #f0d0cd;
+  background: #fff6f5;
+  color: #a33c35;
+}
+
+.submitButton {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 3px;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: 10px;
+  background: #19392e;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.submitButton:hover:not(:disabled) {
+  background: #285342;
+  transform: translateY(-1px);
+}
+
+.submitButton:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.securityNote {
+  max-width: 340px;
+  margin: 24px auto 0;
+  color: #858d87;
+  font-size: 11px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.mobileLogo {
+  display: none;
+  color: #19392e;
+}
+
+@media (max-width: 760px) {
+  .page {
+    align-items: flex-start;
+    padding: 24px 16px;
+  }
+
+  .card {
+    grid-template-columns: 1fr;
+    width: min(100%, 540px);
+    min-height: 0;
+    border-radius: 22px;
+  }
+
+  .brandPanel {
+    display: none;
+  }
+
+  .formPanel {
+    display: block;
+    padding: 38px clamp(24px, 7vw, 42px) 42px;
+  }
+
+  .mobileLogo {
+    display: inline-block;
+    margin-bottom: 42px;
+  }
+
+  .formContent {
+    max-width: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .page {
+    padding: 14px 10px;
+  }
+
+  .card {
+    border-radius: 16px;
+  }
+
+  .formPanel {
+    padding: 30px 22px 34px;
+  }
+
+  .mobileLogo {
+    margin-bottom: 34px;
+  }
+
+  .form {
+    gap: 19px;
+    margin-top: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field input,
+  .passwordField,
+  .submitButton {
+    transition: none;
+  }
+}

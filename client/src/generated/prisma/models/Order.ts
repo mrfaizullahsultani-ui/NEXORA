@@ -42,6 +42,8 @@ export type OrderMinAggregateOutputType = {
   phone: string | null
   total: number | null
   status: string | null
+  confirmationTokenHash: string | null
+  confirmationTokenExpiresAt: Date | null
   address: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -55,6 +57,8 @@ export type OrderMaxAggregateOutputType = {
   phone: string | null
   total: number | null
   status: string | null
+  confirmationTokenHash: string | null
+  confirmationTokenExpiresAt: Date | null
   address: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -68,6 +72,8 @@ export type OrderCountAggregateOutputType = {
   phone: number
   total: number
   status: number
+  confirmationTokenHash: number
+  confirmationTokenExpiresAt: number
   address: number
   createdAt: number
   updatedAt: number
@@ -91,6 +97,8 @@ export type OrderMinAggregateInputType = {
   phone?: true
   total?: true
   status?: true
+  confirmationTokenHash?: true
+  confirmationTokenExpiresAt?: true
   address?: true
   createdAt?: true
   updatedAt?: true
@@ -104,6 +112,8 @@ export type OrderMaxAggregateInputType = {
   phone?: true
   total?: true
   status?: true
+  confirmationTokenHash?: true
+  confirmationTokenExpiresAt?: true
   address?: true
   createdAt?: true
   updatedAt?: true
@@ -117,6 +127,8 @@ export type OrderCountAggregateInputType = {
   phone?: true
   total?: true
   status?: true
+  confirmationTokenHash?: true
+  confirmationTokenExpiresAt?: true
   address?: true
   createdAt?: true
   updatedAt?: true
@@ -217,6 +229,8 @@ export type OrderGroupByOutputType = {
   phone: string
   total: number
   status: string
+  confirmationTokenHash: string | null
+  confirmationTokenExpiresAt: Date | null
   address: string
   createdAt: Date
   updatedAt: Date
@@ -253,6 +267,8 @@ export type OrderWhereInput = {
   phone?: Prisma.StringFilter<"Order"> | string
   total?: Prisma.FloatFilter<"Order"> | number
   status?: Prisma.StringFilter<"Order"> | string
+  confirmationTokenHash?: Prisma.StringNullableFilter<"Order"> | string | null
+  confirmationTokenExpiresAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   address?: Prisma.StringFilter<"Order"> | string
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -268,6 +284,8 @@ export type OrderOrderByWithRelationInput = {
   phone?: Prisma.SortOrder
   total?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  confirmationTokenHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  confirmationTokenExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -277,6 +295,7 @@ export type OrderOrderByWithRelationInput = {
 
 export type OrderWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  confirmationTokenHash?: string
   AND?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
   OR?: Prisma.OrderWhereInput[]
   NOT?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
@@ -286,12 +305,13 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   phone?: Prisma.StringFilter<"Order"> | string
   total?: Prisma.FloatFilter<"Order"> | number
   status?: Prisma.StringFilter<"Order"> | string
+  confirmationTokenExpiresAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   address?: Prisma.StringFilter<"Order"> | string
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   profile?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
   items?: Prisma.OrderItemListRelationFilter
-}, "id">
+}, "id" | "confirmationTokenHash">
 
 export type OrderOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -301,6 +321,8 @@ export type OrderOrderByWithAggregationInput = {
   phone?: Prisma.SortOrder
   total?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  confirmationTokenHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  confirmationTokenExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -322,6 +344,8 @@ export type OrderScalarWhereWithAggregatesInput = {
   phone?: Prisma.StringWithAggregatesFilter<"Order"> | string
   total?: Prisma.FloatWithAggregatesFilter<"Order"> | number
   status?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  confirmationTokenHash?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  confirmationTokenExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   address?: Prisma.StringWithAggregatesFilter<"Order"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
@@ -334,6 +358,8 @@ export type OrderCreateInput = {
   phone: string
   total: number
   status?: string
+  confirmationTokenHash?: string | null
+  confirmationTokenExpiresAt?: Date | string | null
   address: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -349,6 +375,8 @@ export type OrderUncheckedCreateInput = {
   phone: string
   total: number
   status?: string
+  confirmationTokenHash?: string | null
+  confirmationTokenExpiresAt?: Date | string | null
   address: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -362,6 +390,8 @@ export type OrderUpdateInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  confirmationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confirmationTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -377,6 +407,8 @@ export type OrderUncheckedUpdateInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  confirmationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confirmationTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -391,6 +423,8 @@ export type OrderCreateManyInput = {
   phone: string
   total: number
   status?: string
+  confirmationTokenHash?: string | null
+  confirmationTokenExpiresAt?: Date | string | null
   address: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -403,6 +437,8 @@ export type OrderUpdateManyMutationInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  confirmationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confirmationTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -416,6 +452,8 @@ export type OrderUncheckedUpdateManyInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  confirmationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confirmationTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -439,6 +477,8 @@ export type OrderCountOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   total?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  confirmationTokenHash?: Prisma.SortOrder
+  confirmationTokenExpiresAt?: Prisma.SortOrder
   address?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -456,6 +496,8 @@ export type OrderMaxOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   total?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  confirmationTokenHash?: Prisma.SortOrder
+  confirmationTokenExpiresAt?: Prisma.SortOrder
   address?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -469,6 +511,8 @@ export type OrderMinOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   total?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  confirmationTokenHash?: Prisma.SortOrder
+  confirmationTokenExpiresAt?: Prisma.SortOrder
   address?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -525,6 +569,10 @@ export type OrderUncheckedUpdateManyWithoutProfileNestedInput = {
   deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
 }
 
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 export type OrderCreateNestedOneWithoutItemsInput = {
   create?: Prisma.XOR<Prisma.OrderCreateWithoutItemsInput, Prisma.OrderUncheckedCreateWithoutItemsInput>
   connectOrCreate?: Prisma.OrderCreateOrConnectWithoutItemsInput
@@ -546,6 +594,8 @@ export type OrderCreateWithoutProfileInput = {
   phone: string
   total: number
   status?: string
+  confirmationTokenHash?: string | null
+  confirmationTokenExpiresAt?: Date | string | null
   address: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -559,6 +609,8 @@ export type OrderUncheckedCreateWithoutProfileInput = {
   phone: string
   total: number
   status?: string
+  confirmationTokenHash?: string | null
+  confirmationTokenExpiresAt?: Date | string | null
   address: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -602,6 +654,8 @@ export type OrderScalarWhereInput = {
   phone?: Prisma.StringFilter<"Order"> | string
   total?: Prisma.FloatFilter<"Order"> | number
   status?: Prisma.StringFilter<"Order"> | string
+  confirmationTokenHash?: Prisma.StringNullableFilter<"Order"> | string | null
+  confirmationTokenExpiresAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   address?: Prisma.StringFilter<"Order"> | string
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -614,6 +668,8 @@ export type OrderCreateWithoutItemsInput = {
   phone: string
   total: number
   status?: string
+  confirmationTokenHash?: string | null
+  confirmationTokenExpiresAt?: Date | string | null
   address: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -628,6 +684,8 @@ export type OrderUncheckedCreateWithoutItemsInput = {
   phone: string
   total: number
   status?: string
+  confirmationTokenHash?: string | null
+  confirmationTokenExpiresAt?: Date | string | null
   address: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -656,6 +714,8 @@ export type OrderUpdateWithoutItemsInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  confirmationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confirmationTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -670,6 +730,8 @@ export type OrderUncheckedUpdateWithoutItemsInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  confirmationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confirmationTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -682,6 +744,8 @@ export type OrderCreateManyProfileInput = {
   phone: string
   total: number
   status?: string
+  confirmationTokenHash?: string | null
+  confirmationTokenExpiresAt?: Date | string | null
   address: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -694,6 +758,8 @@ export type OrderUpdateWithoutProfileInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  confirmationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confirmationTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -707,6 +773,8 @@ export type OrderUncheckedUpdateWithoutProfileInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  confirmationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confirmationTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -720,6 +788,8 @@ export type OrderUncheckedUpdateManyWithoutProfileInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  confirmationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confirmationTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -764,6 +834,8 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   phone?: boolean
   total?: boolean
   status?: boolean
+  confirmationTokenHash?: boolean
+  confirmationTokenExpiresAt?: boolean
   address?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -780,6 +852,8 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   phone?: boolean
   total?: boolean
   status?: boolean
+  confirmationTokenHash?: boolean
+  confirmationTokenExpiresAt?: boolean
   address?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -794,6 +868,8 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   phone?: boolean
   total?: boolean
   status?: boolean
+  confirmationTokenHash?: boolean
+  confirmationTokenExpiresAt?: boolean
   address?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -808,12 +884,14 @@ export type OrderSelectScalar = {
   phone?: boolean
   total?: boolean
   status?: boolean
+  confirmationTokenHash?: boolean
+  confirmationTokenExpiresAt?: boolean
   address?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "customerName" | "email" | "phone" | "total" | "status" | "address" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "customerName" | "email" | "phone" | "total" | "status" | "confirmationTokenHash" | "confirmationTokenExpiresAt" | "address" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   profile?: boolean | Prisma.Order$profileArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
@@ -840,6 +918,8 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     phone: string
     total: number
     status: string
+    confirmationTokenHash: string | null
+    confirmationTokenExpiresAt: Date | null
     address: string
     createdAt: Date
     updatedAt: Date
@@ -1275,6 +1355,8 @@ export interface OrderFieldRefs {
   readonly phone: Prisma.FieldRef<"Order", 'String'>
   readonly total: Prisma.FieldRef<"Order", 'Float'>
   readonly status: Prisma.FieldRef<"Order", 'String'>
+  readonly confirmationTokenHash: Prisma.FieldRef<"Order", 'String'>
+  readonly confirmationTokenExpiresAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly address: Prisma.FieldRef<"Order", 'String'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>
